@@ -204,13 +204,14 @@ a{color:inherit}
 .strip .cell{padding:16px 16px 14px;display:flex;flex-direction:column;gap:2px;border-color:var(--line);border-style:solid;border-width:0}
 .strip .cell:nth-child(odd){border-right-width:1px}
 .strip .cell:nth-child(-n+2){border-bottom-width:1px}
-@media(min-width:900px){
+@media(min-width:1200px){
   .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
   .strip .cell{padding:18px 22px}
   .strip .cell{border-width:0!important}
   .strip .cell+.cell{border-left-width:1px!important}
 }
-.cell .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
+.cell .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:4px}
+.cell .top .lbl{padding-top:2px;line-height:1.35}
 .cell .ctx{margin-top:8px;font-size:12.5px;color:var(--ink);font-weight:500}
 .cell .ctx span{display:block;color:var(--ink3);font-weight:400;font-size:12px}
 </style>
@@ -352,6 +353,8 @@ details.more>summary .ico{transition:transform .15s}
 details.more[open]>summary .ico{transform:rotate(180deg)}
 details.more .g4{margin-top:12px}
 @media(min-width:1100px){details.more .g4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(163,36,59,0)}25%{box-shadow:0 0 0 4px rgba(163,36,59,.35)}100%{box-shadow:0 0 0 0 rgba(163,36,59,0)}}
+.flash > .grid > .card, .flash > .g4 > .card, .flash > .card, details.flash > summary{animation:ring 1.4s ease-out}
 footer{margin-top:28px;font-size:12px;color:var(--ink3);line-height:1.6}
 </style>
   <section class="sec" id="next">
@@ -366,7 +369,7 @@ footer{margin-top:28px;font-size:12px;color:var(--ink3);line-height:1.6}
   </section>
 
   <details class="more" id="more">
-    <summary><div><b>More indicators</b><span class="h">Commodities, housing, retail and the US</span></div><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+    <summary><div><b>More indicators</b><span class="h">Commodities, housing and retail</span></div><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
     <div class="g4" id="moreGrid"></div>
   </details>
 
@@ -422,7 +425,8 @@ const shortP = (s, f) => { const d = parse(s);
   if (f === "daily" || f === "weekly") return `${MON[d.getMonth()]} ${d.getDate()}`;
   return MON[d.getMonth()]; };
 const fmtDate = s => { const d = parse(s); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
-const dec = s => ({ "C$ per US$": 4, "k jobs": 0, "index": 0, "k units SAAR": 0, "%": 2, "pp": 2, "C$ tn ann.": 2 })[s.unit] ?? 1;
+const DEC_BY_ID = { unemployment: 1 };
+const dec = s => DEC_BY_ID[s.id] ?? ({ "C$ per US$": 4, "k jobs": 0, "index": 0, "k units SAAR": 0, "%": 2, "pp": 2, "C$ tn ann.": 2 })[s.unit] ?? 1;
 const fv = (s, v) => (s.unit === "k jobs" && v > 0 ? "+" : "") + v.toFixed(dec(s));
 const us = s => ({ "%": "%", "% y/y": "%", "% q/q ann.": "%", "% m/m": "%", "pp": "pp", "k jobs": "k", "US$/bbl": "$", "k units SAAR": "k", "C$ tn ann.": "tn" })[s.unit] ?? "";
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -438,7 +442,7 @@ function delta(s) {
   const rateLike = ["%", "% y/y", "% q/q ann.", "% m/m", "pp"].includes(s.unit);
   const arrow = Math.abs(diff) < 1e-9 ? "→" : diff > 0 ? "↗" : "↘";
   const sign = diff > 0 ? "+" : diff < 0 ? "−" : "±";
-  const txt = rateLike ? `${sign}${Math.abs(diff).toFixed(s.unit === "%" || s.unit === "pp" ? 2 : 1)} pp`
+  const txt = rateLike ? `${sign}${Math.abs(diff).toFixed(Math.min(dec(s), 2))} pp`
     : s.unit === "k jobs" ? `${sign}${Math.abs(diff).toFixed(0)}k`
     : `${sign}${(Math.abs(diff) / Math.abs(v0) * 100).toFixed(1)}%`;
   return { arrow, txt, vs: `vs ${shortP(d0, s.freq)}` };
@@ -468,10 +472,17 @@ function stripCell(id, ctx) {
   return `<div class="cell"><div class="top"><span class="lbl">${esc(s.label)}</span><span class="ico">${icon(iconFor[id])}</span></div>
     <div class="big">${bigHTML(s)}</div>${chgHTML(s)}<div class="ctx">${ctx}</div></div>`;
 }
-function sinceChange(s) {
+function lastChange(s) {
+  // date of the most recent change, and whether it was a hike or a cut
   const a = s.data; const v = last(s)[1];
-  for (let i = a.length - 2; i >= 0; i--) if (a[i][1] !== v) return a[i + 1][0];
-  return a[0][0];
+  for (let i = a.length - 2; i >= 0; i--) if (a[i][1] !== v) return { date: a[i + 1][0], up: v > a[i][1] };
+  return { date: a[0][0], up: null };
+}
+function policyContext(s) {
+  const c = lastChange(s), when = period(c.date, "monthly");
+  const sameMonth = c.date.slice(0, 7) === last(s)[0].slice(0, 7);
+  if (sameMonth && c.up !== null) return `${c.up ? "Raised" : "Cut"} in ${when}`;
+  return `Unchanged since ${when}`;
 }
 
 // ---------- tick meter ----------
@@ -665,7 +676,7 @@ function renderStatic() {
   const lastV = id => S[id] ? fv(S[id], last(S[id])[1]) : "–";
   const nextRel = id => S[id] && S[id].next_release ? ` · next ${esc(fmtDate(S[id].next_release))}` : "";
   $("#strip").innerHTML = [
-    pol ? stripCell("policy_rate", `Unchanged since ${esc(period(sinceChange(pol), "monthly"))}<span>Bank of Canada overnight target</span>`) : "",
+    pol ? stripCell("policy_rate", `${esc(policyContext(pol))}<span>Bank of Canada overnight target</span>`) : "",
     S.cpi_yoy ? stripCell("cpi_yoy", `Core: trim ${esc(lastV("cpi_trim"))}% · median ${esc(lastV("cpi_median"))}%<span>${esc(period(last(S.cpi_yoy)[0], "monthly"))}${nextRel("cpi_yoy")}</span>`) : "",
     S.unemployment ? stripCell("unemployment", (emp ? `Jobs ${esc(fv(emp, last(emp)[1]))}k in ${esc(shortP(last(emp)[0], "monthly"))}` : "Labour Force Survey") + `<span>Labour Force Survey</span>`) : "",
     S.real_gdp_qoq_ar ? stripCell("real_gdp_qoq_ar", `${esc(period(last(S.real_gdp_qoq_ar)[0], "quarterly"))}<span>${S.real_gdp_qoq_ar.next_release ? `Next release ${esc(fmtDate(S.real_gdp_qoq_ar.next_release))}` : "National accounts"}</span>`) : "",
@@ -691,7 +702,11 @@ function renderStatic() {
     $("#pillTxt").textContent = `BoC in ${days} days`;
   }
   const groups = {};
+  // headline series first, so each release is named after its main indicator
+  const LEAD = ["CPI inflation", "Unemployment rate", "Real GDP growth", "Monthly real GDP", "Retail sales"];
+  const rank = l => { const i = LEAD.indexOf(l); return i < 0 ? 99 : i; };
   Object.values(S).forEach(s => { if (s.next_release) (groups[s.next_release] ||= []).push(s.label); });
+  Object.values(groups).forEach(g => g.sort((a, b) => rank(a) - rank(b)));
   $("#rel").hidden = !Object.keys(groups).length;
   $("#next").hidden = !nd && !Object.keys(groups).length;
   $$('[href="#next"]').forEach(a => { if (!a.classList.contains("pill")) a.hidden = $("#next").hidden; });
@@ -735,6 +750,18 @@ $$("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
 try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setThemeLabel(); renderCharts(); });
 
+// in-page links (sidebar, chips, the BoC pill): scroll smoothly and flash the target
+$$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+  const id = a.getAttribute("href").slice(1), t = document.getElementById(id);
+  if (!t) return;
+  e.preventDefault();
+  if (t.tagName === "DETAILS") t.open = true;
+  t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  history.replaceState(null, "", "#" + id);
+  t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
+  setTimeout(() => t.classList.remove("flash"), 1600);
+}));
+
 const navs = $$("[data-nav]");
 const secIds = ["overview", "rates", "prices", "jobs", "next", "more"];
 addEventListener("scroll", () => {
@@ -750,6 +777,7 @@ async function load() {
   try { const r = await fetch("data.json", { cache: "no-store" }); if (!r.ok) throw 0; DATA = await r.json(); }
   catch (e) { DATA = window.__INLINE_DATA__; }
   if (!DATA) { $("#greet").textContent = "Could not load data"; return; }
+  Object.entries(DATA.series).forEach(([k, s]) => { s.id = k; });
   setThemeLabel(); renderStatic(); renderCharts();
 }
 load();
