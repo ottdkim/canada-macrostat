@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dae's MacroStat</title>
+<meta name="claude:search" content="Dae's MacroStat is a one-page, mobile-friendly dashboard of Canadian macroeconomic indicators: policy rate, bond yields, CPI and core inflation, unemployment, jobs, GDP and USD/CAD. A soft lavender app shell with a sidebar holds a greeting header, a grouped KPI strip, range meters, line and hatched bar charts, a countdown to the next Bank of Canada decision and a collapsible section of extra indicators. Similar to a macro monitor or SaaS-style analytics dashboard.">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e5e7eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MacroStat">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e5e7eb; --shell:#eef0f3; --card:#f9fafb; --line:#e2e5e9; --soft:#eceef2;
+  --ink:#17181c; --ink2:#666b74; --ink3:#9ca1aa;
+  --navy:#8e1f33; --navy-ink:#ffffff; --navy-2:#a3243b;
+  --hatch:#d9dce2; --tick-on:#a3243b; --tick-off:#e1e4e9;
+  --s1:#a3243b; --s2:#3f6fd1; --s3:#12a38a; --s4:#e3a21a;
+  --pos:#3f6fd1; --neg:#a3243b;
+  --band:rgba(18,163,138,.08); --band-line:rgba(18,163,138,.55);
+  --warn-bg:#f4e8eb; --warn-ink:#7a1f30;
+  --shadow:0 1px 2px rgba(17,19,24,.04),0 8px 24px -12px rgba(17,19,24,.10);
+  --raise-bg:#f9fafb;
+  --raise-edge:#ffffff;
+  --raise:inset 0 -1px 0 rgba(17,19,24,.06),0 0 0 1px rgba(17,19,24,.07),0 1px 1px rgba(17,19,24,.05),0 4px 10px -4px rgba(17,19,24,.10),0 18px 34px -18px rgba(17,19,24,.22);
+  --raise-sm:0 0 0 1px rgba(17,19,24,.08),0 1px 1px rgba(17,19,24,.05),0 3px 8px -3px rgba(17,19,24,.16);
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){
+  color-scheme:dark;
+  --bg:#0d0e10; --shell:#131417; --card:#1c1d21; --line:#2b2d32; --soft:#25272c;
+  --ink:#eef0f3; --ink2:#a7abb3; --ink3:#6e727a;
+  --navy:#b8455a; --navy-ink:#ffffff; --navy-2:#c9566b;
+  --hatch:#2f3137; --tick-on:#e0647a; --tick-off:#2a2c31;
+  --s1:#e0647a; --s2:#6f95ea; --s3:#1ea688; --s4:#c28e14;
+  --pos:#6f95ea; --neg:#e0647a;
+  --band:rgba(30,166,136,.12); --band-line:rgba(30,166,136,.6);
+  --warn-bg:#2e1b20; --warn-ink:#f0b3be;
+  --shadow:none;
+  --raise-bg:#1c1d21;
+  --raise-edge:rgba(255,255,255,.07);
+  --raise:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.8);
+  --raise-sm:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(0,0,0,.45),0 2px 6px -2px rgba(0,0,0,.6);
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0d0e10; --shell:#131417; --card:#1c1d21; --line:#2b2d32; --soft:#25272c;
+  --ink:#eef0f3; --ink2:#a7abb3; --ink3:#6e727a;
+  --navy:#b8455a; --navy-ink:#ffffff; --navy-2:#c9566b;
+  --hatch:#2f3137; --tick-on:#e0647a; --tick-off:#2a2c31;
+  --s1:#e0647a; --s2:#6f95ea; --s3:#1ea688; --s4:#c28e14;
+  --pos:#6f95ea; --neg:#e0647a;
+  --band:rgba(30,166,136,.12); --band-line:rgba(30,166,136,.6);
+  --warn-bg:#2e1b20; --warn-ink:#f0b3be;
+  --shadow:none;
+  --raise-bg:#1c1d21;
+  --raise-edge:rgba(255,255,255,.07);
+  --raise:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.8);
+  --raise-sm:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(0,0,0,.45),0 2px 6px -2px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+[hidden]{display:none!important}
+.app{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:1fr}
+@media(min-width:1000px){
+  body{padding:20px}
+  .app{grid-template-columns:232px minmax(0,1fr);background:var(--shell);border:1px solid var(--line);border-radius:28px;overflow:clip}
+}
+/* Sidebar */
+.side{display:none}
+@media(min-width:1000px){
+  .side{display:flex;flex-direction:column;gap:4px;padding:22px 14px;border-right:1px solid var(--line);position:sticky;top:20px;align-self:start;height:calc(100vh - 40px)}
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:700;font-size:16.5px;letter-spacing:-.015em;white-space:nowrap}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.mark svg{width:20px;height:20px}
+.side h4{margin:14px 10px 6px;font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;text-decoration:none;color:var(--ink2);font-size:14px;font-weight:500}
+.side a svg{width:18px;height:18px;flex:none}
+.side a:hover{background:var(--soft);color:var(--ink)}
+.side a.on{background:var(--raise-bg);color:var(--ink);box-shadow:var(--raise-sm);border:1px solid transparent}
+.side .grow{flex:1}
+.side .foot{font-size:12px;color:var(--ink3);padding:10px 12px;line-height:1.5}
+.side .theme{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:0;background:none;color:var(--ink2);font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.side .theme:hover{background:var(--soft)}
+.side .theme svg{width:18px;height:18px}
+</style>
+<div class="app">
+<aside class="side" aria-label="Sidebar">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="var(--navy-ink)"><path d="M12 2L13.4 5.2L15 4.4L14.5 8.6L17 6L17.6 7.6L20.2 7L19.3 9.8L20.7 10.6L16.7 14L17.2 15.8L13 15.1L12.6 22L11.4 22L11 15.1L6.8 15.8L7.3 14L3.3 10.6L4.7 9.8L3.8 7L6.4 7.6L7 6L9.5 8.6L9 4.4L10.6 5.2Z"/></svg></span>Dae's MacroStat</div>
+  <h4>Main</h4>
+  <a href="#overview" data-nav class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Overview</a>
+  <a href="#rates" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 6L6 18"/><circle cx="7.5" cy="7.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/></svg>Interest rates</a>
+  <a href="#prices" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8h16l-1.6 10.5H5.6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Inflation</a>
+  <a href="#jobs" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2M4 13h16"/></svg>Labour &amp; output</a>
+  <h4>More</h4>
+  <a href="#next" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="6" width="15" height="14" rx="2"/><path d="M4.5 10.5h15M9 4v4M15 4v4"/></svg>Calendar</a>
+  <a href="#more" data-nav data-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>More indicators</a>
+  <h4>Sources</h4>
+  <a href="https://www.statcan.gc.ca/en/developers/wds" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Statistics Canada</a>
+  <a href="https://www.bankofcanada.ca/valet/docs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 9l8-5 8 5M5 9v9M19 9v9M9.5 11v6M14.5 11v6M3.5 19.5h17"/></svg>Bank of Canada</a>
+  <div class="grow"></div>
+  <button class="theme" type="button" data-theme-btn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Dark mode</button>
+  <div class="foot">Refreshed daily · Built by Daehyeon</div>
+</aside>
+
+<main>
+<style>
+.main{padding:16px 16px 40px}
+@media(min-width:1000px){.main{padding:26px 32px 48px}}
+/* Mobile top bar */
+.mtop{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.mtop .brand{padding:0}
+.mtop .icon-btn{width:40px;height:40px}
+@media(min-width:1000px){.mtop{display:none}}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--raise-edge);background:var(--raise-bg);box-shadow:var(--raise-sm);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn svg{width:18px;height:18px}
+/* Greeting header */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:18px}
+.head .date{font-size:13px;color:var(--ink2);margin:0 0 2px}
+.head h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:600}
+.head .acts{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--raise-bg);box-shadow:var(--raise-sm);border:1px solid var(--raise-edge);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:0 14px;height:36px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 1px 2px rgba(22,23,43,.10)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;background:var(--navy);color:var(--navy-ink);font-weight:600;font-size:13.5px;text-decoration:none;box-shadow:0 6px 16px -8px rgba(142,31,51,.55)}
+.pill svg{width:16px;height:16px}
+.sample{margin:0 0 16px;padding:9px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:13px}
+.sample[hidden]{display:none}
+/* Mobile chips */
+.chips{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;text-decoration:none;font-size:13px;font-weight:600;color:var(--ink2);padding:8px 14px;border-radius:999px;background:var(--raise-bg);border:1px solid var(--raise-edge);box-shadow:var(--raise-sm)}
+.chips a.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+@media(min-width:1000px){.chips{display:none}}
+</style>
+<div class="mtop">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="var(--navy-ink)"><path d="M12 2L13.4 5.2L15 4.4L14.5 8.6L17 6L17.6 7.6L20.2 7L19.3 9.8L20.7 10.6L16.7 14L17.2 15.8L13 15.1L12.6 22L11.4 22L11 15.1L6.8 15.8L7.3 14L3.3 10.6L4.7 9.8L3.8 7L6.4 7.6L7 6L9.5 8.6L9 4.4L10.6 5.2Z"/></svg></span>Dae's MacroStat</div>
+  <button class="icon-btn" type="button" data-theme-btn aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+</div>
+<div class="main">
+  <header class="head">
+    <div>
+      <p class="date" id="today"></p>
+      <h1 id="greet">Good morning, Daehyeon</h1>
+    </div>
+    <div class="acts">
+      <div class="seg" role="group" aria-label="Chart time range">
+        <button type="button" data-range="1">1Y</button>
+        <button type="button" data-range="3" aria-pressed="true">3Y</button>
+        <button type="button" data-range="5">5Y</button>
+      </div>
+      <a class="pill" href="#next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4.5" y="6" width="15" height="14" rx="2"/><path d="M4.5 10.5h15M9 4v4M15 4v4"/></svg><span id="pillTxt">Next BoC decision</span></a>
+    </div>
+  </header>
+  <p class="sample" id="sample" hidden>Sample data — illustrative values for the design preview, not real statistics.</p>
+  <nav class="chips" aria-label="Sections">
+    <a href="#overview" data-nav class="on">Overview</a>
+    <a href="#rates" data-nav>Rates</a>
+    <a href="#prices" data-nav>Inflation</a>
+    <a href="#jobs" data-nav>Labour &amp; output</a>
+    <a href="#next" data-nav>Calendar</a>
+    <a href="#more" data-nav data-open>More</a>
+  </nav>
+
+<style>
+/* Shared card system */
+.card{background:var(--raise-bg);border:1.5px solid var(--raise-edge);border-radius:22px;box-shadow:var(--raise)}
+.sec{margin-top:26px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.sec-h h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.sec-h .note{font-size:12.5px;color:var(--ink2);border:1px solid var(--raise-edge);background:var(--raise-bg);box-shadow:var(--raise-sm);border-radius:999px;padding:6px 12px}
+.ico{width:36px;height:36px;border-radius:50%;border:1px solid var(--raise-edge);background:var(--raise-bg);box-shadow:var(--raise-sm);display:grid;place-items:center;flex:none;color:var(--ink)}
+.ico svg{width:16px;height:16px}
+.lbl{font-size:12.5px;color:var(--ink2);font-weight:500}
+.big{font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.big small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:2px;letter-spacing:0}
+.chg{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2)}
+.chg b{font-weight:600;color:var(--ink)}
+.chg i{font-style:normal;font-size:13px;color:var(--ink)}
+.sub2{font-size:12px;color:var(--ink3)}
+
+/* KPI strip: one card split into cells */
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip .cell{padding:16px 16px 14px;display:flex;flex-direction:column;gap:2px;border-color:var(--line);border-style:solid;border-width:0}
+.strip .cell:nth-child(odd){border-right-width:1px}
+.strip .cell:nth-child(-n+2){border-bottom-width:1px}
+@media(min-width:900px){
+  .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .strip .cell{padding:18px 22px}
+  .strip .cell{border-width:0!important}
+  .strip .cell+.cell{border-left-width:1px!important}
+}
+.cell .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
+.cell .ctx{margin-top:8px;font-size:12.5px;color:var(--ink);font-weight:500}
+.cell .ctx span{display:block;color:var(--ink3);font-weight:400;font-size:12px}
+</style>
+  <section id="overview">
+    <div class="card strip" id="strip"></div>
+  </section>
+
+<style>
+/* Range-meter cards (tick meters) */
+.g4{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1100px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.meter{padding:16px;display:flex;flex-direction:column;gap:2px}
+.meter .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ticks{display:flex;gap:2px;height:30px;margin-top:12px;align-items:stretch}
+.ticks i{flex:1;border-radius:2px;background:var(--tick-off)}
+.ticks i.on{background:var(--tick-on)}
+.ticks i.now{background:var(--ink)}
+.rng{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin-top:6px}
+@media(max-width:420px){.meter{padding:14px}.big{font-size:24px}.ticks{gap:1.5px}}
+</style>
+  <section class="sec" id="pulse">
+    <div class="sec-h"><h2>Market pulse</h2><span class="note">Position in 5-year range</span></div>
+    <div class="g4" id="meters"></div>
+  </section>
+
+<style>
+/* Chart grid */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid>.w2{grid-column:span 2}
+@media(min-width:1100px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid>.tall{grid-row:span 2}
+}
+.panel{padding:16px 16px 12px;display:flex;flex-direction:column}
+.panel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.panel h3{margin:0;font-size:13px;color:var(--ink2);font-weight:500}
+.panel .big{margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:2px;border-radius:2px}
+.legend i.bk{width:14px;height:10px;border-radius:2px;background:var(--band);border:1px dashed var(--band-line)}
+.chart{position:relative;height:200px;margin-top:8px}
+.tall .chart{height:260px}
+@media(min-width:1100px){.tall .chart{flex:1;min-height:300px}}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.mini{padding:16px;display:flex;flex-direction:column;gap:2px}
+.mini .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mini .chart{height:56px;margin-top:10px}
+.mini .chg{margin-top:8px}
+.tbtn{border:1px solid var(--line);background:none;border-radius:999px;height:32px;padding:0 12px;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+.tbl{max-height:220px;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
+.tbl[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:right;padding:6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--card);color:var(--ink2);font-weight:600}
+.tip{position:absolute;pointer-events:none;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.25);opacity:0;white-space:nowrap}
+.tip .d{color:var(--ink2);margin-bottom:3px}
+.tip .r{display:flex;align-items:center;gap:7px;line-height:1.65}
+.tip .r i{width:12px;height:2px;border-radius:2px;flex:none}
+.tip .r b{font-weight:700}
+.tip .r span{color:var(--ink2)}
+</style>
+  <section class="sec" id="rates">
+    <div class="sec-h"><h2>Interest rates</h2></div>
+    <div class="grid">
+      <div class="card panel w2 tall" data-chart="rates">
+        <div class="top"><div><h3>Policy rate &amp; Government of Canada yields</h3><div class="big" data-big="policy_rate"></div></div><button class="tbtn" data-table type="button">Table</button></div>
+        <div class="legend"></div><div class="chart"></div><div class="tbl" hidden></div>
+      </div>
+      <div class="card mini" data-mini="corra"></div>
+      <div class="card mini" data-mini="prime_rate"></div>
+      <div class="card panel w2" data-chart="spread">
+        <div class="top"><div><h3>10y − 2y spread · below 0 = inverted curve</h3><div class="big" data-big="spread_10y_2y"></div></div><span class="ico" data-icon="curve"></span></div>
+        <div class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="prices">
+    <div class="sec-h"><h2>Inflation</h2><span class="note">BoC target 1–3%</span></div>
+    <div class="grid">
+      <div class="card panel w2 tall" data-chart="cpi">
+        <div class="top"><div><h3>CPI &amp; core measures, % y/y</h3><div class="big" data-big="cpi_yoy"></div></div><button class="tbtn" data-table type="button">Table</button></div>
+        <div class="legend"></div><div class="chart"></div><div class="tbl" hidden></div>
+      </div>
+      <div class="card mini" data-mini="cpi_median"></div>
+      <div class="card mini" data-mini="wage_yoy"></div>
+      <div class="card panel w2" data-chart="uscpi" data-needs="us_cpi_yoy">
+        <div class="top"><div><h3>Canada vs US CPI, % y/y</h3><div class="big" data-big="us_cpi_yoy"></div></div><span class="ico" data-icon="globe"></span></div>
+        <div class="legend"></div><div class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="jobs">
+    <div class="sec-h"><h2>Labour &amp; output</h2></div>
+    <div class="grid">
+      <div class="card panel w2" data-chart="unemp">
+        <div class="top"><div><h3>Unemployment rate</h3><div class="big" data-big="unemployment"></div></div><button class="tbtn" data-table type="button">Table</button></div>
+        <div class="chart"></div><div class="tbl" hidden></div>
+      </div>
+      <div class="card panel w2" data-chart="jobs">
+        <div class="top"><div><h3>Monthly employment change, thousands</h3><div class="big" data-big="employment_mom"></div></div><span class="ico" data-icon="jobs"></span></div>
+        <div class="chart"></div>
+      </div>
+      <div class="card panel w2 tall" data-chart="gdp">
+        <div class="top"><div><h3>Real GDP growth, % q/q annualized</h3><div class="big" data-big="real_gdp_qoq_ar"></div></div><span class="ico" data-icon="gdp"></span></div>
+        <div class="chart"></div>
+      </div>
+      <div class="card mini" data-mini="real_gdp_mom"></div>
+      <div class="card mini" data-mini="nominal_gdp"></div>
+      <div class="card panel w2" data-chart="fx">
+        <div class="top"><div><h3>USD/CAD, C$ per US$</h3><div class="big" data-big="usdcad"></div></div><span class="ico" data-icon="fx"></span></div>
+        <div class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.cd{border-color:transparent!important;background:var(--navy);box-shadow:0 14px 30px -18px rgba(142,31,51,.6)!important;color:var(--navy-ink);border-color:transparent;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:170px}
+.cd .k{font-size:13px;opacity:.75;font-weight:500}
+.cd .n{font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:.95}
+.cd .n small{font-size:16px;font-weight:500;letter-spacing:0;margin-left:6px;opacity:.8}
+.cd .dt{font-size:14px;font-weight:600}
+.cd .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rel{padding:8px 18px}
+.rel .it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rel .it:last-child{border-bottom:0}
+.rel .it b{font-weight:600;font-size:14px;display:block}
+.rel .it span{font-size:12px;color:var(--ink3)}
+.rel .when{font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border-radius:999px;padding:6px 10px;white-space:nowrap}
+details.more{margin-top:26px}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:22px;background:var(--raise-bg);border:1.5px solid var(--raise-edge);box-shadow:var(--raise)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary b{font-size:17px;font-weight:600}
+details.more>summary span.h{display:block;font-size:12.5px;color:var(--ink2)}
+details.more>summary .ico{transition:transform .15s}
+details.more[open]>summary .ico{transform:rotate(180deg)}
+details.more .g4{margin-top:12px}
+@media(min-width:1100px){details.more .g4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+footer{margin-top:28px;font-size:12px;color:var(--ink3);line-height:1.6}
+</style>
+  <section class="sec" id="next">
+    <div class="sec-h"><h2>Calendar</h2></div>
+    <div class="grid">
+      <div class="card cd w2">
+        <div class="k">Next Bank of Canada rate decision</div>
+        <div class="row"><div class="n" id="cdN"></div><div class="dt" id="cdD"></div></div>
+      </div>
+      <div class="card rel w2" id="rel"></div>
+    </div>
+  </section>
+
+  <details class="more" id="more">
+    <summary><div><b>More indicators</b><span class="h">Commodities, housing, retail and the US</span></div><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+    <div class="g4" id="moreGrid"></div>
+  </details>
+
+  <footer>Sources: Statistics Canada (Web Data Service), Bank of Canada (Valet API), CMHC via Statistics Canada. Data refreshed daily by an automated job. <span id="upd"></span></footer>
+</div>
+</main>
+</div>
+
+<script>
+window.__INLINE_DATA__ = /*__INLINE_DATA__*/null;
+</script>
+<script>
+{
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+let DATA = null, rangeYears = 3;
+
+const ICON = {
+  rate: '<path d="M18 6L6 18"/><circle cx="7.5" cy="7.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/>',
+  cpi: '<path d="M4 8h16l-1.6 10.5H5.6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  jobs: '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2M4 13h16"/>',
+  gdp: '<path d="M5 19V11M12 19V5M19 19v-6"/>',
+  fx: '<path d="M12 4v16M16 8.5c-.6-1.4-2.1-2.3-4-2.3-2.2 0-4 1.1-4 2.9 0 4 8 2 8 6 0 1.8-1.8 2.9-4 2.9-1.9 0-3.4-.9-4-2.3"/>',
+  curve: '<path d="M4 17c4 0 5-10 8-10s4 6 8 6"/>',
+  bank: '<path d="M4 9l8-5 8 5M5 9v9M19 9v9M9.5 11v6M14.5 11v6M3.5 19.5h17"/>',
+  wage: '<rect x="3.5" y="7" width="17" height="10" rx="2"/><circle cx="12" cy="12" r="2.3"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
+  oil: '<path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/>',
+  home: '<path d="M4 11l8-6 8 6M6 10v9h12v-9"/>',
+  cart: '<path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.2"/><circle cx="17" cy="19" r="1.2"/>',
+  box: '<path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8"/>',
+};
+const iconFor = {
+  policy_rate:"bank", cpi_yoy:"cpi", unemployment:"jobs", real_gdp_qoq_ar:"gdp", gov_2y:"rate", gov_10y:"rate",
+  spread_10y_2y:"curve", usdcad:"fx", corra:"rate", prime_rate:"bank", cpi_median:"cpi", wage_yoy:"wage", real_gdp_mom:"gdp", nominal_gdp:"gdp", employment_mom:"jobs",
+  bcpi:"box", wti:"oil", housing_starts:"home", retail_sales_mom:"cart", fed_funds:"globe", us_cpi_yoy:"globe",
+};
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[name] || ICON.gdp}</svg>`;
+
+// ---------- formatting ----------
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d || 1); };
+const period = (s, f) => { const d = parse(s);
+  if (f === "quarterly") return `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`;
+  if (f === "daily" || f === "weekly") return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  return `${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const shortP = (s, f) => { const d = parse(s);
+  if (f === "quarterly") return `Q${Math.floor(d.getMonth() / 3) + 1}`;
+  if (f === "daily" || f === "weekly") return `${MON[d.getMonth()]} ${d.getDate()}`;
+  return MON[d.getMonth()]; };
+const fmtDate = s => { const d = parse(s); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const dec = s => ({ "C$ per US$": 4, "k jobs": 0, "index": 0, "k units SAAR": 0, "%": 2, "pp": 2, "C$ tn ann.": 2 })[s.unit] ?? 1;
+const fv = (s, v) => (s.unit === "k jobs" && v > 0 ? "+" : "") + v.toFixed(dec(s));
+const us = s => ({ "%": "%", "% y/y": "%", "% q/q ann.": "%", "% m/m": "%", "pp": "pp", "k jobs": "k", "US$/bbl": "$", "k units SAAR": "k", "C$ tn ann.": "tn" })[s.unit] ?? "";
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pts = s => s.data.map(([d, v]) => ({ d: parse(d), ds: d, v }));
+const cutFor = (arr, yrs) => { const l = arr[arr.length - 1].d; const c = new Date(l.getFullYear() - yrs, l.getMonth(), l.getDate()); return arr.filter(p => p.d >= c); };
+const inRange = arr => arr.length ? cutFor(arr, rangeYears) : arr;
+const last = s => s.data[s.data.length - 1];
+
+function delta(s) {
+  const a = s.data; if (a.length < 2) return null;
+  const [, v1] = a[a.length - 1], [d0, v0] = a[a.length - 2];
+  const diff = v1 - v0;
+  const rateLike = ["%", "% y/y", "% q/q ann.", "% m/m", "pp"].includes(s.unit);
+  const arrow = Math.abs(diff) < 1e-9 ? "→" : diff > 0 ? "↗" : "↘";
+  const sign = diff > 0 ? "+" : diff < 0 ? "−" : "±";
+  const txt = rateLike ? `${sign}${Math.abs(diff).toFixed(s.unit === "%" || s.unit === "pp" ? 2 : 1)} pp`
+    : s.unit === "k jobs" ? `${sign}${Math.abs(diff).toFixed(0)}k`
+    : `${sign}${(Math.abs(diff) / Math.abs(v0) * 100).toFixed(1)}%`;
+  return { arrow, txt, vs: `vs ${shortP(d0, s.freq)}` };
+}
+const bigHTML = s => `${esc(fv(s, last(s)[1]))}${us(s) ? `<small>${esc(us(s))}</small>` : ""}`;
+const chgHTML = s => { const d = delta(s); if (!d) return ""; return `<span class="chg"><i>${d.arrow}</i><b>${esc(d.txt)}</b> ${esc(d.vs)}</span>`; };
+
+// ---------- svg helpers ----------
+const svgEl = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const div = (cls, parent, text) => { const n = document.createElement("div"); if (cls) n.className = cls; if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; };
+const nice = (min, max, n = 4) => { const span = max - min || 1, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const st = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw); const lo = Math.floor(min / st) * st, hi = Math.ceil(max / st) * st;
+  const out = []; for (let v = lo; v <= hi + st / 2; v += st) out.push(+v.toFixed(6)); return out; };
+const tickTxt = (v, ticks) => { const st = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1; return v.toFixed(Math.max(0, Math.ceil(-Math.log10(st) - 1e-9))); };
+let pid = 0;
+function hatch(svg, color) {
+  const id = "h" + (++pid);
+  const defs = svgEl("defs", {}, svg);
+  const p = svgEl("pattern", { id, width: 4, height: 4, patternUnits: "userSpaceOnUse" }, defs);
+  svgEl("rect", { x: 0, y: 0, width: 1.2, height: 4, fill: color }, p);
+  return `url(#${id})`;
+}
+
+// ---------- top strip ----------
+function stripCell(id, ctx) {
+  const s = DATA.series[id]; if (!s) return "";
+  return `<div class="cell"><div class="top"><span class="lbl">${esc(s.label)}</span><span class="ico">${icon(iconFor[id])}</span></div>
+    <div class="big">${bigHTML(s)}</div>${chgHTML(s)}<div class="ctx">${ctx}</div></div>`;
+}
+function sinceChange(s) {
+  const a = s.data; const v = last(s)[1];
+  for (let i = a.length - 2; i >= 0; i--) if (a[i][1] !== v) return a[i + 1][0];
+  return a[0][0];
+}
+
+// ---------- tick meter ----------
+function meterCard(id) {
+  const s = DATA.series[id]; if (!s) return "";
+  const p = cutFor(pts(s), 5); const vs = p.map(x => x.v);
+  const lo = Math.min(...vs), hi = Math.max(...vs), v = last(s)[1];
+  const n = 40, pos = Math.round(((v - lo) / (hi - lo || 1)) * (n - 1));
+  const ticks = Array.from({ length: n }, (_, i) => `<i class="${i === pos ? "now" : i < pos ? "on" : ""}"></i>`).join("");
+  return `<div class="card meter"><div class="top"><div><div class="lbl">${esc(s.label)}</div><div class="big">${bigHTML(s)}</div></div><span class="ico">${icon(iconFor[id])}</span></div>
+    ${chgHTML(s)}<div class="ticks" role="img" aria-label="${esc(`${s.label} sits at ${Math.round(pos / (n - 1) * 100)}% of its 5-year range`)}">${ticks}</div>
+    <div class="rng"><span>${esc(fv(s, lo))} low</span><span>${esc(fv(s, hi))} high</span></div></div>`;
+}
+
+// ---------- mini card with hatched mini bars ----------
+function miniCard(host) {
+  const id = host.dataset.mini, s = DATA.series[id]; if (!s) return;
+  host.innerHTML = `<div class="top"><div><div class="lbl">${esc(s.label)}</div><div class="big">${bigHTML(s)}</div></div><span class="ico">${icon(iconFor[id])}</span></div>
+    <div class="chart"></div>${chgHTML(s)}<div class="sub2">${esc(period(last(s)[0], s.freq))}</div>`;
+}
+function miniBars(host, id) {
+  host.textContent = "";
+  const s = DATA.series[id], p = pts(s).slice(-14);
+  const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, host);
+  const fill = hatch(svg, css("--hatch"));
+  const vs = p.map(x => x.v), mn = Math.min(...vs), mx = Math.max(...vs), lo = mn - ((mx - mn) || Math.abs(mx) || 1) * .6, hi = mx;
+  const slot = W / p.length, bw = Math.max(3, slot * .42);
+  p.forEach((q, i) => {
+    const x = i * slot + (slot - bw) / 2;
+    svgEl("rect", { x, y: 0, width: bw, height: H, fill, rx: 2 }, svg);
+    const h = Math.max(3, ((q.v - lo) / (hi - lo || 1)) * (H - 4));
+    svgEl("rect", { x, y: H - h, width: bw, height: h, rx: 2, fill: i === p.length - 1 ? css("--tick-on") : css("--ink3") , opacity: i === p.length - 1 ? 1 : .55 }, svg);
+  });
+}
+
+// ---------- line chart ----------
+function lineChart(panel, defs, o = {}) {
+  if (!panel || panel.hidden) return;
+  const host = $(".chart", panel); host.textContent = "";
+  const series = defs.map(d => ({ ...d, s: DATA.series[d.id] })).filter(d => d.s).map(d => ({ ...d, p: inRange(pts(d.s)) })).filter(d => d.p.length);
+  if (!series.length) { panel.hidden = true; return; }
+  const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+  const labels = series.length > 1 && W > 360;
+  const m = { t: 10, r: labels ? 56 : 12, b: 24, l: 36 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const all = series.flatMap(d => d.p);
+  const t0 = Math.min(...all.map(p => +p.d)), t1 = Math.max(...all.map(p => +p.d));
+  let lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v));
+  if (o.band) { lo = Math.min(lo, o.band[0]); hi = Math.max(hi, o.band[1]); }
+  if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  const ticks = nice(lo, hi, 4); lo = ticks[0]; hi = ticks[ticks.length - 1];
+  const X = t => m.l + ((t - t0) / (t1 - t0 || 1)) * iw;
+  const Y = v => m.t + ih - ((v - lo) / (hi - lo || 1)) * ih;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, host);
+  if (o.band) {
+    svgEl("rect", { x: m.l, y: Y(o.band[1]), width: iw, height: Y(o.band[0]) - Y(o.band[1]), fill: css("--band") }, svg);
+    o.band.forEach(v => svgEl("line", { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: css("--band-line"), "stroke-dasharray": "3 3" }, svg));
+  }
+  ticks.forEach(v => {
+    svgEl("line", { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: v === 0 && o.zero ? css("--ink3") : css("--line"), "stroke-dasharray": v === 0 && o.zero ? "" : "2 4" }, svg);
+    svgEl("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--ink3") }, svg).textContent = tickTxt(v, ticks);
+  });
+  const y0 = new Date(t0).getFullYear(), y1 = new Date(t1).getFullYear();
+  const step = (y1 - y0) > 4 && iw < 500 ? 2 : 1;
+  for (let yr = y0 + 1; yr <= y1; yr += step) { const t = +new Date(yr, 0, 1); if (t < t0 || t > t1) continue;
+    svgEl("text", { x: X(t), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: css("--ink3") }, svg).textContent = yr; }
+  if (rangeYears === 1) {
+    // label every third month start (Apr, Jul, Oct), whatever the data frequency
+    for (let t = new Date(new Date(t0).getFullYear(), new Date(t0).getMonth() + 1, 1); +t <= t1; t = new Date(t.getFullYear(), t.getMonth() + 1, 1)) {
+      if (t.getMonth() % 3 || t.getMonth() === 0) continue;
+      svgEl("text", { x: X(+t), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: css("--ink3") }, svg).textContent = MON[t.getMonth()];
+    }
+  }
+  // vertical hairline fill under a single line (signature texture)
+  if (o.fillTicks && series.length === 1) {
+    const base = Y(o.zero ? 0 : lo);
+    // keep hairlines at least ~5px apart, so dense daily data stays a texture, not a solid block
+    const every = Math.max(1, Math.ceil(series[0].p.length / (iw / 5)));
+    series[0].p.forEach((p, i) => { if (i % every) return;
+      svgEl("line", { x1: X(+p.d), x2: X(+p.d), y1: Y(p.v), y2: base, stroke: css("--hatch"), "stroke-width": 1.2 }, svg); });
+  }
+  series.forEach(d => {
+    let path = ""; d.p.forEach((p, i) => { const x = X(+p.d), y = Y(p.v); path += i ? (d.step ? `H${x}V${y}` : `L${x},${y}`) : `M${x},${y}`; });
+    svgEl("path", { d: path, fill: "none", stroke: css(d.color), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  });
+  if (labels) {
+    const L = series.map(d => ({ d, y: Y(d.p[d.p.length - 1].v) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 13) L[i].y = L[i - 1].y + 13;
+    L.forEach(({ d, y }) => svgEl("text", { x: m.l + iw + 8, y: y + 4, "font-size": 11, "font-weight": 600, fill: css("--ink2") }, svg).textContent = d.short || d.s.label);
+  }
+  // hover: dark hairline + ringed dots, one tooltip for all series
+  const cross = svgEl("line", { y1: m.t, y2: m.t + ih, stroke: css("--ink"), "stroke-width": 1, opacity: 0 }, svg);
+  const dots = series.map(d => svgEl("circle", { r: 4.5, fill: css(d.color), stroke: css("--card"), "stroke-width": 2.5, opacity: 0 }, svg));
+  const tip = div("tip", host);
+  const hit = svgEl("rect", { x: m.l, y: 0, width: iw, height: H, fill: "transparent", tabindex: 0 }, svg);
+  const ref = series.reduce((a, b) => b.p.length > a.p.length ? b : a).p;
+  const f = series[0].s.freq === "event" ? "monthly" : series[0].s.freq;
+  let fi = ref.length - 1;
+  const show = i => {
+    const at = ref[i], x = X(+at.d);
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("opacity", .7);
+    tip.textContent = ""; div("d", tip, period(at.ds, f));
+    series.forEach((d, k) => {
+      const q = d.p.reduce((a, b) => Math.abs(b.d - at.d) < Math.abs(a.d - at.d) ? b : a);
+      dots[k].setAttribute("cx", X(+q.d)); dots[k].setAttribute("cy", Y(q.v)); dots[k].setAttribute("opacity", 1);
+      const r = div("r", tip); const ki = document.createElement("i"); ki.style.background = css(d.color);
+      const b = document.createElement("b"); b.textContent = fv(d.s, q.v) + (us(d.s) === "%" ? "%" : "");
+      const sp = document.createElement("span"); sp.textContent = d.short || d.s.label; r.append(ki, b, sp);
+    });
+    tip.style.opacity = 1; const tw = tip.offsetWidth; let left = x + 14; if (left + tw > W) left = x - tw - 14;
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = m.t + "px";
+  };
+  const hide = () => { cross.setAttribute("opacity", 0); dots.forEach(c => c.setAttribute("opacity", 0)); tip.style.opacity = 0; };
+  const near = cx => { const t = t0 + ((cx - m.l) / iw) * (t1 - t0); let bi = 0, bd = Infinity; ref.forEach((p, i) => { const dd = Math.abs(+p.d - t); if (dd < bd) { bd = dd; bi = i; } }); return bi; };
+  hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); fi = near((e.clientX - r.left) * (W / r.width)); show(fi); });
+  hit.addEventListener("pointerleave", hide); hit.addEventListener("focus", () => show(fi)); hit.addEventListener("blur", hide);
+  hit.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { fi = Math.max(0, fi - 1); show(fi); e.preventDefault(); } if (e.key === "ArrowRight") { fi = Math.min(ref.length - 1, fi + 1); show(fi); e.preventDefault(); } });
+  const lg = $(".legend", panel);
+  if (lg) {
+    lg.textContent = "";
+    if (series.length > 1) series.forEach(d => { const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = css(d.color); sp.append(i, document.createTextNode(d.short || d.s.label)); lg.append(sp); });
+    if (o.band) { const sp = document.createElement("span"), i = document.createElement("i"); i.className = "bk"; sp.append(i, document.createTextNode("BoC target 1–3%")); lg.append(sp); }
+  }
+  tableView(panel, series, f);
+}
+
+// ---------- hatched-track bar chart (signed values) ----------
+function barChart(panel, id) {
+  if (!panel || panel.hidden) return;
+  const s = DATA.series[id];
+  if (!s) { panel.hidden = true; return; }
+  const host = $(".chart", panel); host.textContent = "";
+  const p = inRange(pts(s));
+  const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+  const m = { t: 10, r: 8, b: 24, l: 36 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const vs = p.map(q => q.v), ticks = nice(Math.min(0, ...vs), Math.max(0, ...vs), 4);
+  const lo = ticks[0], hi = ticks[ticks.length - 1];
+  const Y = v => m.t + ih - ((v - lo) / (hi - lo || 1)) * ih;
+  const slot = iw / p.length, bw = Math.max(3, Math.min(26, slot * .58));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": s.label }, host);
+  const fill = hatch(svg, css("--hatch"));
+  ticks.forEach(v => {
+    svgEl("line", { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: v === 0 ? css("--ink3") : css("--line"), "stroke-dasharray": v === 0 ? "" : "2 4" }, svg);
+    svgEl("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--ink3") }, svg).textContent = tickTxt(v, ticks);
+  });
+  const tip = div("tip", host);
+  let ly = null;
+  p.forEach((q, i) => {
+    const cx = m.l + slot * i + slot / 2, x = cx - bw / 2;
+    svgEl("rect", { x, y: m.t, width: bw, height: ih, rx: Math.min(4, bw / 2), fill }, svg);
+    const y0 = Y(0), y1 = Y(q.v), top = Math.min(y0, y1), h = Math.max(1.5, Math.abs(y1 - y0)), r = Math.min(4, bw / 2, h);
+    const d = q.v >= 0
+      ? `M${x},${y0}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${y0}Z`
+      : `M${x},${y0}V${top + h - r}Q${x},${top + h} ${x + r},${top + h}H${x + bw - r}Q${x + bw},${top + h} ${x + bw},${top + h - r}V${y0}Z`;
+    const bar = svgEl("path", { d, fill: css(q.v >= 0 ? "--pos" : "--neg") }, svg);
+    const hit = svgEl("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: "transparent" }, svg);
+    hit.addEventListener("pointerenter", () => {
+      bar.setAttribute("opacity", .7); tip.textContent = ""; div("d", tip, period(q.ds, s.freq));
+      const rr = div("r", tip), b = document.createElement("b"), sp = document.createElement("span");
+      b.textContent = fv(s, q.v) + (us(s) === "%" ? "%" : us(s) === "k" ? "k" : ""); sp.textContent = s.label; rr.append(b, sp);
+      tip.style.opacity = 1; const tw = tip.offsetWidth; let left = cx + 12; if (left + tw > W) left = cx - tw - 12;
+      tip.style.left = Math.max(0, left) + "px"; tip.style.top = m.t + "px";
+    });
+    hit.addEventListener("pointerleave", () => { bar.setAttribute("opacity", 1); tip.style.opacity = 0; });
+    const yr = q.d.getFullYear();
+    if (yr !== ly && q.d.getMonth() === 0) svgEl("text", { x: cx, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: css("--ink3") }, svg).textContent = (iw < 420 && p.length > 30) ? "’" + String(yr).slice(2) : yr;
+    ly = yr;
+  });
+}
+
+function tableView(panel, series, f) {
+  const wrap = $(".tbl", panel), btn = $("[data-table]", panel); if (!wrap || !btn) return;
+  const ref = series.reduce((a, b) => b.p.length > a.p.length ? b : a).p;
+  const maps = series.map(d => new Map(d.p.map(p => [p.ds, p.v])));
+  wrap.innerHTML = `<table><thead><tr><th>Period</th>${series.map(d => `<th>${esc(d.short || d.s.label)}</th>`).join("")}</tr></thead><tbody>${
+    [...ref].reverse().map(p => `<tr><td>${esc(period(p.ds, f))}</td>${maps.map((mp, i) => { const v = mp.get(p.ds); return `<td>${v == null ? "–" : esc(fv(series[i].s, v))}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+  btn.onclick = () => { wrap.hidden = !wrap.hidden; btn.textContent = wrap.hidden ? "Table" : "Hide"; };
+}
+
+// ---------- static render ----------
+function renderStatic() {
+  const S = DATA.series, meta = DATA.meta || {};
+  const now = new Date(), h = now.getHours();
+  $("#today").textContent = `${DAYS[now.getDay()]}, ${MONL[now.getMonth()]} ${now.getDate()}`;
+  $("#greet").textContent = `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, Daehyeon`;
+  $("#sample").hidden = !meta.sample;
+  if (meta.generated_at) $("#upd").textContent = `Last refresh ${new Date(meta.generated_at).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Toronto" })} ET.`;
+
+  const pol = S.policy_rate, emp = S.employment_mom;
+  const lastV = id => S[id] ? fv(S[id], last(S[id])[1]) : "–";
+  const nextRel = id => S[id] && S[id].next_release ? ` · next ${esc(fmtDate(S[id].next_release))}` : "";
+  $("#strip").innerHTML = [
+    pol ? stripCell("policy_rate", `Unchanged since ${esc(period(sinceChange(pol), "monthly"))}<span>Bank of Canada overnight target</span>`) : "",
+    S.cpi_yoy ? stripCell("cpi_yoy", `Core: trim ${esc(lastV("cpi_trim"))}% · median ${esc(lastV("cpi_median"))}%<span>${esc(period(last(S.cpi_yoy)[0], "monthly"))}${nextRel("cpi_yoy")}</span>`) : "",
+    S.unemployment ? stripCell("unemployment", (emp ? `Jobs ${esc(fv(emp, last(emp)[1]))}k in ${esc(shortP(last(emp)[0], "monthly"))}` : "Labour Force Survey") + `<span>Labour Force Survey</span>`) : "",
+    S.real_gdp_qoq_ar ? stripCell("real_gdp_qoq_ar", `${esc(period(last(S.real_gdp_qoq_ar)[0], "quarterly"))}<span>${S.real_gdp_qoq_ar.next_release ? `Next release ${esc(fmtDate(S.real_gdp_qoq_ar.next_release))}` : "National accounts"}</span>`) : "",
+  ].join("");
+  $("#meters").innerHTML = ["gov_2y", "gov_10y", "spread_10y_2y", "usdcad"].filter(id => S[id]).map(meterCard).join("");
+  $$("[data-big]").forEach(e => { const s = S[e.dataset.big]; if (s) e.innerHTML = `${bigHTML(s)} <span class="chg" style="margin-left:6px">${chgHTML(s).replace(/^<span class="chg">|<\/span>$/g, "")}</span>`; });
+  $$("[data-icon]").forEach(e => e.innerHTML = icon(e.dataset.icon));
+  $$("[data-mini]").forEach(miniCard);
+  const mg = $("#moreGrid"); mg.innerHTML = "";
+  ["bcpi", "wti", "housing_starts", "retail_sales_mom", "fed_funds", "us_cpi_yoy"].filter(id => S[id]).forEach(id => { const c = div("card mini", mg); c.dataset.mini = id; miniCard(c); });
+  // hide any card or panel whose required series hasn't been collected yet
+  $$("[data-needs]").forEach(e => { e.hidden = !e.dataset.needs.split(" ").every(id => S[id]); });
+  $$("[data-mini]").forEach(e => { if (!S[e.dataset.mini]) e.hidden = true; });
+
+  const nd = DATA.events && DATA.events.next_boc_decision;
+  $(".cd").hidden = !nd;
+  $(".pill").hidden = !nd;
+  if (nd) {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const days = Math.round((parse(nd) - t) / 864e5);
+    $("#cdN").innerHTML = `${days >= 0 ? days : "—"}<small>${days === 1 ? "day" : "days"}</small>`;
+    $("#cdD").textContent = fmtDate(nd);
+    $("#pillTxt").textContent = `BoC in ${days} days`;
+  }
+  const groups = {};
+  Object.values(S).forEach(s => { if (s.next_release) (groups[s.next_release] ||= []).push(s.label); });
+  $("#rel").hidden = !Object.keys(groups).length;
+  $("#next").hidden = !nd && !Object.keys(groups).length;
+  $$('[href="#next"]').forEach(a => { if (!a.classList.contains("pill")) a.hidden = $("#next").hidden; });
+  $("#rel").innerHTML = Object.keys(groups).sort().slice(0, 4).map(d => {
+    const g = groups[d], days = Math.round((parse(d) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+    return `<div class="it"><div><b>${esc(g[0])}</b><span>${esc(g.slice(1, 3).join(" · ") || "Statistics Canada")}</span></div><span class="when">${esc(fmtDate(d).replace(/, \d{4}$/, ""))}${days >= 0 ? ` · ${days}d` : ""}</span></div>`;
+  }).join("");
+}
+
+function renderCharts() {
+  $$("[data-mini]").forEach(c => { if (c.offsetParent) miniBars($(".chart", c), c.dataset.mini); });
+  lineChart($('[data-chart="rates"]'), [
+    { id: "policy_rate", color: "--s1", short: "Policy", step: true },
+    { id: "gov_2y", color: "--s2", short: "2Y" }, { id: "gov_5y", color: "--s3", short: "5Y" }, { id: "gov_10y", color: "--s4", short: "10Y" },
+  ], { aria: "Policy rate and Government of Canada bond yields" });
+  lineChart($('[data-chart="spread"]'), [{ id: "spread_10y_2y", color: "--s1" }], { zero: true, fillTicks: true, aria: "10 year minus 2 year spread" });
+  lineChart($('[data-chart="cpi"]'), [
+    { id: "cpi_yoy", color: "--s1", short: "CPI" }, { id: "cpi_trim", color: "--s2", short: "Trim" }, { id: "cpi_median", color: "--s3", short: "Median" },
+  ], { band: [1, 3], aria: "CPI and core inflation" });
+  lineChart($('[data-chart="uscpi"]'), [{ id: "cpi_yoy", color: "--s1", short: "Canada" }, { id: "us_cpi_yoy", color: "--s2", short: "US" }], { aria: "Canada versus US CPI" });
+  lineChart($('[data-chart="unemp"]'), [{ id: "unemployment", color: "--s1" }], { fillTicks: true, aria: "Unemployment rate" });
+  barChart($('[data-chart="jobs"]'), "employment_mom");
+  barChart($('[data-chart="gdp"]'), "real_gdp_qoq_ar");
+  lineChart($('[data-chart="fx"]'), [{ id: "usdcad", color: "--s1" }], { fillTicks: true, aria: "USD/CAD exchange rate" });
+}
+
+// ---------- interactions ----------
+$$(".seg button").forEach(b => b.addEventListener("click", () => {
+  $$(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  rangeYears = +b.dataset.range; renderCharts();
+}));
+$("#more").addEventListener("toggle", renderCharts);
+$$("[data-open]").forEach(a => a.addEventListener("click", () => { $("#more").open = true; }));
+const setThemeLabel = () => { const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  $$(".side .theme").forEach(b => b.lastChild.textContent = dark ? "Light mode" : "Dark mode"); return dark; };
+$$("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+  const dark = setThemeLabel(); document.documentElement.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch (e) {}
+  setThemeLabel(); renderStatic(); renderCharts();
+}));
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setThemeLabel(); renderCharts(); });
+
+const navs = $$("[data-nav]");
+const secIds = ["overview", "rates", "prices", "jobs", "next", "more"];
+addEventListener("scroll", () => {
+  let cur = "overview";
+  secIds.forEach(id => { const s = document.getElementById(id); if (s && s.getBoundingClientRect().top < 140) cur = id; });
+  navs.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+}, { passive: true });
+
+let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(renderCharts, 100); });
+ro.observe(document.body);
+
+async function load() {
+  try { const r = await fetch("data.json", { cache: "no-store" }); if (!r.ok) throw 0; DATA = await r.json(); }
+  catch (e) { DATA = window.__INLINE_DATA__; }
+  if (!DATA) { $("#greet").textContent = "Could not load data"; return; }
+  setThemeLabel(); renderStatic(); renderCharts();
+}
+load();
+}
+</script>
+</body>
+</html>

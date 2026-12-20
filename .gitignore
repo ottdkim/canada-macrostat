@@ -1,0 +1,14 @@
+# Jupyter
+.ipynb_checkpoints/
+notebooks/boc_part.json
+notebooks/data.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
