@@ -2,7 +2,7 @@
 
 A one-page dashboard of Canadian macroeconomic indicators, refreshed automatically every business day from official Bank of Canada and Statistics Canada APIs.
 
-**Live site:** https://YOUR-GITHUB-USERNAME.github.io/canada-macrostat/
+**Live site:** https://ottdkim.github.io/canada-macrostat/
 
 <!-- Add a screenshot: save it as docs/screenshot.png and uncomment the line below -->
 <!-- ![Dashboard screenshot](docs/screenshot.png) -->
