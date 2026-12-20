@@ -72,6 +72,9 @@ Then open http://localhost:8000.
 
 Data © Bank of Canada and Statistics Canada, used under their respective terms of use.
 
+## Development notes
+The front-end was built with AI-assisted development. I wrote the data pipeline, validation logic and automation, and verified the published figures against official releases.
+
 ## Tech stack
 
 Python (requests, pandas) · GitHub Actions · GitHub Pages · HTML/CSS/JavaScript
